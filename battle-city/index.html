@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151612">
+<title>坦克大战 · 钢铁防线</title>
+<style>
+:root{color-scheme:dark;--bg:#151612;--panel:#1d1f19;--line:#3d4034;--muted:#a5a897;--ink:#f1efdc;--lime:#d9ee75;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(ellipse at 48% 0%,#282a1e 0%,transparent 65%),var(--bg)}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:4px}
+[hidden]{display:none!important}
+.shell{max-width:1280px;margin:auto;padding:0 36px}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.identity{display:flex;gap:13px;align-items:center}
+.mark{width:39px;height:39px;display:grid;place-items:center;background:var(--lime);color:#222719}
+.mark i{display:block;width:3px;height:3px;background:currentColor;box-shadow:0 -9px,0 -6px,0 -3px,-6px 0,-3px 0,3px 0,6px 0,-9px 3px,-6px 3px,-3px 3px,0 3px,3px 3px,6px 3px,9px 3px,-9px 6px,-6px 6px,0 6px,6px 6px,9px 6px,-9px 9px,-6px 9px,6px 9px,9px 9px}
+.identity strong{display:block;font-size:17px;letter-spacing:.15em}
+.identity small,.micro{font:700 10px var(--mono);letter-spacing:.16em;color:var(--muted)}
+.header-actions,.board-actions{display:flex;align-items:center;gap:8px}
+.icon-button{border:1px solid var(--line);background:#24261e;min-width:38px;height:36px;display:grid;place-items:center}
+.icon-button:hover,.level-select:hover{background:#303429;border-color:#777d62}
+.icon-button:disabled{opacity:.45;cursor:default}
+.icon-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+main{padding-top:35px}
+.heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:17px}
+h1,h2,h3,p{margin:0}
+.heading h1{font-size:30px;line-height:1.2;letter-spacing:.05em}
+.heading p{margin-top:7px;color:var(--muted);font-size:13px}
+.save-status{font:11px var(--mono);color:#c4c7af;display:flex;align-items:center;gap:8px;white-space:nowrap;padding-bottom:3px}
+.save-status::before,.led{content:"";width:6px;height:6px;background:var(--lime);box-shadow:0 0 10px #d9ee7560;display:inline-block}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 266px;gap:16px;align-items:start}
+.frame,.panel{border:1px solid var(--line);background:var(--panel)}
+.board-bar{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 15px;gap:8px}
+.board-bar .micro{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.board-actions .icon-button{height:28px;min-width:30px}
+.arena{position:relative;overflow:hidden;background:#181a14;aspect-ratio:3/2;border-block:1px solid var(--line)}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px;background:radial-gradient(ellipse at center,#13150eec 0%,#151611c9 48%,#15161145 100%)}
+.overlay::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#0a0a071c 3px 4px)}
+.overlay-panel{position:relative;width:min(84%,520px);padding:24px clamp(12px,3vw,35px) 26px}
+.overlay-panel::before,.overlay-panel::after{content:"";position:absolute;pointer-events:none;width:21px;height:21px;border:solid #b5c173}
+.overlay-panel::before{left:0;top:0;border-width:1px 0 0 1px}
+.overlay-panel::after{right:0;bottom:0;border-width:0 1px 1px 0}
+.eyebrow{font:700 12px var(--mono);letter-spacing:.32em;color:var(--lime)}
+.overlay h2{font-size:clamp(34px,6.5vw,80px);font-weight:1000;letter-spacing:.08em;line-height:1.12;color:#f3efda;text-shadow:3px 5px #3b4428;margin:10px -.08em 14px 0}
+.overlay p{font-size:14px;color:#c7cbb3;line-height:1.55}
+.start-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:23px}
+.primary,.secondary{font-size:14px;letter-spacing:.07em;font-weight:800;min-height:42px;padding:0 19px;border:1px solid var(--lime)}
+.primary{background:var(--lime);color:#1b2111;box-shadow:0 3px #75853c}
+.primary:hover{background:#ebfca3}
+.secondary{border-color:#666d51;background:#242920}
+.secondary:hover{background:#373f2d}
+.overlay .hint{display:block;margin-top:16px;color:#a5ab90;font:11px var(--mono);letter-spacing:.07em}
+.legend{min-height:46px;padding:8px 14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.legend span{display:flex;align-items:center;gap:7px}
+.swatch{width:12px;height:12px;background:#915437;border:1px solid #ae7651}
+.swatch.steel{background:#58594d;border-color:#8b8a76}
+.swatch.water{background:#335650;border-color:#517771}
+.swatch.base{background:#747b40;border-color:#c2d064}
+.sidebar{display:grid;gap:13px}
+.panel{padding:15px}
+.panel h2{font-size:13px;letter-spacing:.1em;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.panel h2 span{font:10px var(--mono);letter-spacing:.15em;color:var(--muted)}
+.level-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.level-value{font:800 37px/.9 var(--mono);color:var(--lime);white-space:nowrap}
+.level-value small{font:12px var(--mono);color:var(--muted)}
+#unlocked{white-space:nowrap;letter-spacing:0}
+.level-select{max-width:100%;width:100%;margin-top:12px;padding:7px 9px;border:1px solid var(--line);background:#24261e;font-size:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:13px 8px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.stat span{font-size:11px;color:var(--muted);display:block}
+.stat strong{display:block;margin-top:3px;color:var(--ink);font:700 19px var(--mono)}
+.stat strong.health{color:var(--lime);letter-spacing:2px;font-size:16px}
+.rule{color:#c6c8b5;font-size:12px;line-height:1.7}
+.control-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;color:#c6c8b5;font-size:12px}
+.keys{display:flex;gap:3px}
+kbd{display:inline-grid;place-items:center;min-width:21px;height:22px;padding:0 4px;background:#2a2d23;border:1px solid #484d3c;border-bottom-width:2px;font:11px var(--mono);color:var(--ink)}
+footer{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px}
+footer a{color:inherit;text-decoration:none}
+footer a:hover{color:var(--lime)}
+.touch{display:none;justify-content:space-between;align-items:center;padding:14px 10px;gap:12px}
+.touch button{touch-action:none;user-select:none;-webkit-user-select:none;width:47px;height:42px;color:var(--ink);background:#292d22;border:1px solid #535a41}
+.touch button.held{background:#4a5731}
+.dpad{display:grid;grid-template-columns:repeat(3,47px);gap:4px}
+.dpad [data-control="ArrowUp"]{grid-column:2}
+.dpad [data-control="ArrowLeft"]{grid-row:2;grid-column:1}
+.dpad [data-control="ArrowDown"]{grid-row:2;grid-column:2}
+.dpad [data-control="ArrowRight"]{grid-row:2;grid-column:3}
+.touch .fire{width:77px;height:58px;color:#212614;font-weight:800;background:var(--lime)}
+.touch .fire.held{background:#a8ba55}
+@media(any-pointer:coarse){.touch{display:flex}}
+@media(pointer:coarse){.keyboard-panel{display:none}}
+@media(max-width:850px){.shell{padding:0 18px}.layout{grid-template-columns:minmax(0,1fr) 215px;gap:11px}.panel{padding:12px}}
+@media(max-width:660px){header{height:61px}main{padding-top:22px}.layout{grid-template-columns:1fr}.sidebar{grid-template-columns:1fr 1fr;gap:9px}.keyboard-panel{grid-column:1/-1}.heading h1{font-size:24px}.heading p{font-size:11px}.save-status{font-size:10px}.arena{aspect-ratio:3/2}.overlay-panel{width:100%;padding:8px 8px 10px}.overlay h2{margin:6px 0 8px}.overlay p{font-size:12px}.eyebrow{font-size:10px}.start-actions{margin-top:12px}.primary,.secondary{min-height:34px;padding:0 10px;font-size:12px}.overlay .hint{margin-top:11px}.legend{gap:8px 13px}.board-bar{height:39px}}
+@media(max-width:370px){.shell{padding:0 10px}.overlay p{font-size:11px}.overlay .hint{display:none}}
+@media(max-width:660px){.level-value{font-size:29px}.keyboard-panel{order:1}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="identity"><span class="mark" aria-hidden="true"><i></i></span><div><strong>钢铁防线</strong><small>STEEL FRONT</small></div></div>
+  <div class="header-actions">
+    <button class="icon-button" id="sound" type="button" title="切换音效" aria-label="音效" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sound-waves" d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg></button>
+  </div>
+</header>
+<main>
+  <div class="heading">
+    <div><h1>坦克大战</h1><p>单人街机 · 35 关基地防守</p></div>
+    <div class="save-status" id="save-status" role="status">本地存档</div>
+  </div>
+  <div class="layout">
+    <section class="frame" aria-label="坦克战场">
+      <div class="board-bar">
+        <div class="micro"><i class="led" aria-hidden="true"></i><span id="board-label">01 / 35 · 前哨阵地</span></div>
+        <div class="board-actions">
+          <button class="icon-button" id="pause" type="button" title="暂停 / 继续 (P)" aria-label="暂停"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pause-symbol" d="M9 5v14m6-14v14"/></svg></button>
+          <button class="icon-button" id="restart" type="button" title="重开本关" aria-label="重开本关"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1.5 6M4 5v6h6"/></svg></button>
+        </div>
+      </div>
+      <div class="arena">
+        <canvas id="field" width="768" height="512" aria-label="俯视坦克战场"></canvas>
+        <div class="overlay" id="overlay">
+          <div class="overlay-panel">
+            <div class="eyebrow" id="eyebrow">STEEL FRONT</div>
+            <h2 id="overlay-title">坦克大战</h2>
+            <p id="overlay-description">驾驶坦克，歼灭敌军，守住你的基地。</p>
+            <div class="start-actions">
+              <button id="primary" class="primary" type="button">开始战斗　▶</button>
+              <button id="secondary" class="secondary" type="button" hidden>重开本关</button>
+            </div>
+            <small id="keyboard-hint" class="hint">ENTER 开始 · 方向键移动 · 空格开火</small>
+          </div>
+        </div>
+      </div>
+      <div class="legend" aria-label="地形图例">
+        <span><i class="swatch"></i>砖墙可击碎</span><span><i class="swatch steel"></i>钢墙阻挡炮弹</span><span><i class="swatch water"></i>水域可射穿</span><span><i class="swatch base"></i>守护基地</span>
+      </div>
+  <div class="touch" aria-label="触屏操作">
+    <div class="dpad"><button type="button" data-control="ArrowUp" aria-label="向上">▲</button><button type="button" data-control="ArrowLeft" aria-label="向左">◀</button><button type="button" data-control="ArrowDown" aria-label="向下">▼</button><button type="button" data-control="ArrowRight" aria-label="向右">▶</button></div>
+    <button type="button" class="fire" data-control="Space">开火</button>
+  </div>
+    </section>
+    <aside class="sidebar" aria-label="游戏信息">
+      <section class="panel">
+        <h2>战况 <span>MISSION</span></h2>
+        <div class="level-line"><div class="level-value"><span id="level">01</span><small> / 35</small></div><span class="micro" id="unlocked">解锁 01</span></div>
+        <select class="level-select" id="level-select" aria-label="选择已解锁的关卡"></select>
+        <div class="stats">
+          <div class="stat"><span>剩余敌军</span><strong id="enemies">12</strong></div>
+          <div class="stat"><span>战斗得分</span><strong id="score">0000</strong></div>
+          <div class="stat"><span>坦克装甲</span><strong class="health" id="lives">■■■</strong></div>
+          <div class="stat"><span>基地耐久</span><strong class="health" id="base-health">■■■</strong></div>
+        </div>
+      </section>
+      <section class="panel keyboard-panel">
+        <h2>操作 <span>CONTROLS</span></h2>
+        <div class="control-row"><span>移动</span><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div></div>
+        <div class="control-row"><span>四向移动</span><div class="keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div></div>
+        <div class="control-row"><span>开火</span><kbd>空格</kbd></div>
+        <div class="control-row"><span>暂停</span><kbd>P</kbd></div>
+      </section>
+      <section class="panel">
+        <h2>战场补给 <span>SUPPLY</span></h2>
+        <p class="rule">拾取 <b style="color:var(--lime)">＋</b> 恢复一格装甲，拾取 <b style="color:#f4b96c">↟</b> 获得限时快速射击。</p>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer><span>钢铁防线 · HTML5 街机</span><a href="../">返回主页 ↗</a></footer>
+</div>
+<script>
+"use strict";
+
+const WIDTH = 24;
+const HEIGHT = 16;
+const TILE = 32;
+const BASE = { x: 12, y: 15 };
+const SPAWNS = [2, 11, 21];
+const DIRECTIONS = [
+  { x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 },
+];
+const DIRECTION_KEYS = new Map([
+  ["ArrowUp", 0], ["KeyW", 0], ["ArrowRight", 1], ["KeyD", 1],
+  ["ArrowDown", 2], ["KeyS", 2], ["ArrowLeft", 3], ["KeyA", 3],
+]);
+
+// Each entry is terrain, column, row, width, height.
+const SECTORS = [
+  [
+    ["b", 3, 2, 2, 3], ["b", 19, 2, 2, 3], ["b", 7, 3, 3, 2], ["b", 14, 3, 3, 2],
+    ["s", 11, 4, 2, 1], ["w", 4, 7, 4, 1], ["w", 16, 7, 4, 1], ["b", 9, 7, 2, 2],
+    ["b", 13, 7, 2, 2], ["b", 2, 10, 3, 2], ["b", 19, 10, 3, 2], ["s", 7, 11, 1, 2],
+    ["s", 16, 11, 1, 2], ["b", 10, 12, 4, 1],
+  ],
+  [
+    ["s", 5, 2, 1, 3], ["s", 18, 2, 1, 3], ["b", 8, 3, 8, 1],
+    ["w", 0, 6, 7, 2], ["w", 17, 6, 7, 2], ["b", 8, 6, 2, 3], ["b", 14, 6, 2, 3],
+    ["s", 11, 8, 2, 2], ["b", 3, 10, 3, 1], ["b", 18, 10, 3, 1],
+    ["w", 7, 11, 2, 3], ["w", 15, 11, 2, 3], ["b", 10, 12, 4, 1],
+  ],
+  [
+    ["b", 2, 2, 6, 1], ["b", 16, 2, 6, 1], ["s", 9, 2, 1, 4], ["s", 14, 2, 1, 4],
+    ["b", 4, 4, 1, 5], ["b", 19, 4, 1, 5], ["s", 7, 7, 3, 1], ["s", 14, 7, 3, 1],
+    ["b", 11, 5, 2, 4], ["b", 7, 10, 2, 2], ["b", 15, 10, 2, 2],
+    ["s", 3, 12, 2, 1], ["s", 19, 12, 2, 1], ["b", 11, 12, 2, 1],
+  ],
+  [
+    ["w", 4, 2, 2, 3], ["w", 18, 2, 2, 3], ["s", 8, 2, 2, 1], ["s", 14, 2, 2, 1],
+    ["b", 0, 5, 4, 1], ["b", 20, 5, 4, 1], ["w", 7, 5, 3, 2], ["w", 14, 5, 3, 2],
+    ["w", 10, 6, 4, 1], ["b", 5, 8, 2, 2], ["b", 17, 8, 2, 2],
+    ["s", 9, 9, 2, 1], ["s", 13, 9, 2, 1], ["w", 2, 11, 5, 2], ["w", 17, 11, 5, 2],
+    ["b", 9, 12, 2, 1], ["b", 13, 12, 2, 1],
+  ],
+  [
+    ["b", 3, 2, 2, 2], ["b", 19, 2, 2, 2], ["s", 7, 3, 3, 1], ["s", 14, 3, 3, 1],
+    ["b", 11, 3, 2, 4], ["b", 2, 6, 4, 2], ["b", 18, 6, 4, 2],
+    ["s", 8, 7, 1, 4], ["s", 15, 7, 1, 4], ["b", 10, 9, 4, 1],
+    ["b", 4, 11, 2, 2], ["b", 18, 11, 2, 2], ["s", 10, 12, 1, 1], ["s", 13, 12, 1, 1],
+  ],
+  [
+    ["s", 4, 1, 1, 5], ["s", 19, 1, 1, 5], ["b", 7, 3, 4, 1], ["b", 13, 3, 4, 1],
+    ["w", 10, 5, 4, 2], ["b", 1, 7, 3, 2], ["b", 20, 7, 3, 2], ["s", 6, 7, 2, 2],
+    ["s", 16, 7, 2, 2], ["b", 9, 9, 2, 2], ["b", 13, 9, 2, 2],
+    ["w", 5, 11, 2, 2], ["w", 17, 11, 2, 2], ["b", 10, 12, 4, 1],
+  ],
+  [
+    ["s", 5, 2, 2, 2], ["s", 17, 2, 2, 2], ["b", 9, 2, 1, 3], ["b", 14, 2, 1, 3],
+    ["b", 1, 5, 3, 3], ["b", 20, 5, 3, 3], ["w", 6, 6, 4, 2], ["w", 14, 6, 4, 2],
+    ["s", 11, 6, 2, 3], ["b", 6, 10, 3, 1], ["b", 15, 10, 3, 1], ["s", 3, 11, 1, 3],
+    ["s", 20, 11, 1, 3], ["b", 10, 12, 4, 1],
+  ],
+];
+const SECTOR_NAMES = ["前哨阵地", "河谷渡口", "破墙巷战", "淹没工区", "废弃兵站", "铁路枢纽", "钢铁要塞"];
+
+// Five passes through the sectors add different barricades and enemy mixes.
+const CAMPAIGNS = [
+  { name: "前线", layout: [], enemies: 12, limit: 3, speed: 0 },
+  { name: "伏击", layout: [["b", 1, 3, 2, 1], ["b", 21, 8, 2, 1], ["s", 6, 13, 2, 1]], enemies: 14, limit: 3, speed: 4 },
+  { name: "围城", layout: [["s", 6, 5, 2, 1], ["w", 12, 10, 2, 2], ["b", 20, 13, 3, 1]], enemies: 16, limit: 4, speed: 8 },
+  { name: "突袭", layout: [["w", 2, 8, 3, 1], ["s", 18, 5, 2, 1], ["b", 7, 13, 3, 1], ["b", 13, 2, 2, 1]], enemies: 18, limit: 4, speed: 12 },
+  { name: "决战", layout: [["s", 1, 9, 4, 1], ["s", 19, 9, 4, 1], ["b", 10, 5, 4, 1], ["w", 6, 13, 2, 1], ["w", 17, 13, 2, 1]], enemies: 20, limit: 5, speed: 16 },
+];
+const LEVEL_COUNT = CAMPAIGNS.length * SECTORS.length;
+const STORAGE_KEY = "steel-front:save:v1";
+const TANK_SIZE = 11;
+const PLAYER = { x: 10.5 * TILE, y: 14.5 * TILE, dir: 0 };
+const ENEMY_TYPES = [
+  { armor: 1, speed: 55, score: 100, interval: 1.7, light: "#eeaa77", dark: "#a5503b" },
+  { armor: 1, speed: 85, score: 150, interval: 1.5, light: "#efcd84", dark: "#a87237" },
+  { armor: 2, speed: 45, score: 250, interval: 1.4, light: "#d5b3a2", dark: "#925c56" },
+];
+
+const get = (id) => document.getElementById(id);
+const canvas = get("field");
+const context = canvas.getContext("2d");
+const terrainCanvas = document.createElement("canvas");
+terrainCanvas.width = canvas.width;
+terrainCanvas.height = canvas.height;
+const terrainContext = terrainCanvas.getContext("2d");
+const keys = new Set();
+const touchKeys = new Map();
+
+function readSave() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && Number.isInteger(saved.unlocked) && saved.unlocked >= 1 && saved.unlocked <= LEVEL_COUNT) {
+      return saved;
+    }
+  } catch {
+    get("save-status").textContent = "本地存档不可用";
+  }
+  return { unlocked: 1, muted: false, battle: null };
+}
+
+function getLevel(level) {
+  const sector = (level - 1) % SECTORS.length;
+  const campaign = Math.floor((level - 1) / SECTORS.length);
+  const chapter = CAMPAIGNS[campaign];
+  return { sector, campaign, chapter, name: SECTOR_NAMES[sector] + (campaign ? " · " + chapter.name : "") };
+}
+
+function createBattle(level, score = 0) {
+  const { sector, campaign, chapter } = getLevel(level);
+  const terrain = Array.from({ length: HEIGHT }, () => Array(WIDTH).fill(""));
+  const structures = [...SECTORS[sector], ...chapter.layout];
+  for (const [type, x, y, width, height] of structures) {
+    for (let row = y; row < y + height; row++) {
+      for (let col = x; col < x + width; col++) {
+        terrain[row][col] = type === "b" ? "b2" : type;
+      }
+    }
+  }
+  terrain[14][11] = "b2";
+  terrain[14][12] = "b2";
+  terrain[14][13] = "b2";
+  terrain[15][11] = "b2";
+  terrain[15][13] = "b2";
+  const queue = Array.from({ length: chapter.enemies }, (_, index) => {
+    if (index > 2 && (index + sector) % Math.max(3, 6 - campaign) === 0) return 2;
+    return (index + sector) % 3 === 2 ? 1 : 0;
+  });
+  return {
+    level, terrain, queue, score, enemies: [], bullets: [], supplies: [],
+    player: { ...PLAYER, cooldown: 0, shield: 1.1, rapid: 0 },
+    armor: 3, baseHealth: 3, kills: 0, spawnTimer: 0.6, spawnIndex: 0, result: "",
+  };
+}
+
+let save = readSave();
+const savedBattle = save.battle;
+const canResume = Number.isInteger(savedBattle?.level) && savedBattle.level >= 1 &&
+  savedBattle.level <= save.unlocked && Array.isArray(savedBattle.terrain) &&
+  savedBattle.terrain.length === HEIGHT && savedBattle.terrain.every((row) => Array.isArray(row) && row.length === WIDTH) &&
+  Array.isArray(savedBattle.queue) && Array.isArray(savedBattle.enemies) &&
+  Array.isArray(savedBattle.bullets) && Array.isArray(savedBattle.supplies) && savedBattle.player;
+let battle = canResume ? savedBattle : createBattle(save.unlocked);
+let mode = canResume && battle.result ? battle.result : "menu";
+let terrainDirty = true;
+let particles = [];
+let fieldDistances = [];
+let audioContext;
+let sinceSave = 0;
+let elapsed = 0;
+
+function storeBattle() {
+  if (mode !== "menu") save.battle = battle;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+  } catch {
+    get("save-status").textContent = "本地存档不可用";
+  }
+  sinceSave = 0;
+}
+
+function start(level, score = 0) {
+  battle = createBattle(level, score);
+  terrainDirty = true;
+  particles = [];
+  updateDistances();
+  setMode("playing");
+}
+
+function clearControls() {
+  keys.clear();
+  touchKeys.clear();
+  document.querySelectorAll(".touch .held").forEach((button) => button.classList.remove("held"));
+}
+
+function setMode(nextMode) {
+  mode = nextMode;
+  clearControls();
+  storeBattle();
+  updateInterface();
+}
+
+function resume() {
+  updateDistances();
+  setMode("playing");
+}
+
+function togglePause() {
+  if (mode === "playing") setMode("paused");
+  else if (mode === "paused") resume();
+}
+
+function finish(result) {
+  battle.result = result;
+  if (result === "clear") save.unlocked = Math.max(save.unlocked, battle.level + 1);
+  tone(result === "lost" ? "lose" : "win");
+  setMode(result);
+}
+
+function formatLevel(value) {
+  return String(value).padStart(2, "0");
+}
+
+function updateStats() {
+  get("enemies").textContent = battle.queue.length + battle.enemies.length;
+  get("score").textContent = String(battle.score).padStart(4, "0");
+  for (const [id, value] of [["lives", battle.armor], ["base-health", battle.baseHealth]]) {
+    get(id).textContent = "■".repeat(value) + "□".repeat(3 - value);
+    get(id).setAttribute("aria-label", value + " / 3");
+  }
+}
+
+function updateInterface() {
+  const level = formatLevel(battle.level);
+  const { name } = getLevel(battle.level);
+  get("board-label").textContent = level + " / " + LEVEL_COUNT + " · " + name;
+  get("level").textContent = level;
+  get("unlocked").textContent = "解锁 " + formatLevel(save.unlocked);
+  get("level-select").replaceChildren(...Array.from({ length: save.unlocked }, (_, index) => {
+    const value = index + 1;
+    return new Option(formatLevel(value) + " · " + getLevel(value).name, value, false, value === battle.level);
+  }));
+  get("sound").setAttribute("aria-pressed", String(!save.muted));
+  get("sound-waves").setAttribute("d", save.muted ? "m16 9 5 6m0-6-5 6" : "M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10");
+  get("pause").disabled = mode !== "playing" && mode !== "paused";
+  get("pause").setAttribute("aria-label", mode === "paused" ? "继续" : "暂停");
+  get("pause-symbol").setAttribute("d", mode === "paused" ? "m9 5 10 7-10 7z" : "M9 5v14m6-14v14");
+  get("overlay").hidden = mode === "playing";
+  updateStats();
+  if (mode === "playing") return;
+
+  const descriptions = {
+    menu: ["STEEL FRONT", "坦克大战", "驾驶坦克，歼灭敌军，守住你的基地。", canResume ? "继续战斗　▶" : "开始战斗　▶"],
+    paused: ["BATTLE PAUSED", "战斗暂停", "准备好后继续守卫基地。", "继续战斗　▶"],
+    lost: ["MISSION FAILED", "防线失守", battle.armor ? "基地被摧毁。重新集结，守住防线。" : "坦克装甲耗尽。再试一次吧。", "再战一次　▶"],
+    clear: ["STAGE CLEAR", "阵地守住了", "已解锁第 " + formatLevel(battle.level + 1) + " 关。", "进入下一关　▶"],
+    won: ["CAMPAIGN CLEAR", "全线告捷", "你已完成全部 " + LEVEL_COUNT + " 关。", "重玩最终关　▶"],
+  };
+  const [eyebrow, title, description, action] = descriptions[mode];
+  get("eyebrow").textContent = eyebrow;
+  get("overlay-title").textContent = title;
+  get("overlay-description").textContent = description;
+  get("primary").textContent = action;
+  get("secondary").hidden = mode !== "paused" && !(mode === "menu" && canResume);
+  get("keyboard-hint").hidden = mode !== "menu" || matchMedia("(pointer: coarse)").matches;
+}
+
+function playPrimary() {
+  enableAudio();
+  if (mode === "menu" || mode === "paused") resume();
+  else if (mode === "clear") start(battle.level + 1, battle.score);
+  else if (mode === "lost" || mode === "won") start(battle.level);
+}
+
+function tileAt(col, row) {
+  if (col < 0 || col >= WIDTH || row < 0 || row >= HEIGHT) return "s";
+  if (col === BASE.x && row === BASE.y) return "base";
+  return battle.terrain[row][col];
+}
+
+function updateDistances() {
+  fieldDistances = Array.from({ length: HEIGHT }, () => Array(WIDTH).fill(Infinity));
+  fieldDistances[BASE.y][BASE.x] = 0;
+  const pending = [BASE];
+  for (let index = 0; index < pending.length; index++) {
+    const point = pending[index];
+    const cost = fieldDistances[point.y][point.x] + (tileAt(point.x, point.y).startsWith("b") ? 5 : 1);
+    for (const direction of DIRECTIONS) {
+      const x = point.x + direction.x;
+      const y = point.y + direction.y;
+      const type = tileAt(x, y);
+      if (type === "s" || type === "w" || fieldDistances[y][x] <= cost) continue;
+      fieldDistances[y][x] = cost;
+      pending.push({ x, y });
+    }
+  }
+}
+
+function overlaps(first, second, distance) {
+  return Math.abs(first.x - second.x) < distance && Math.abs(first.y - second.y) < distance;
+}
+
+function canMove(tank, x, y) {
+  const minCol = Math.floor((x - TANK_SIZE) / TILE);
+  const maxCol = Math.floor((x + TANK_SIZE) / TILE);
+  const minRow = Math.floor((y - TANK_SIZE) / TILE);
+  const maxRow = Math.floor((y + TANK_SIZE) / TILE);
+  for (let row = minRow; row <= maxRow; row++) {
+    for (let col = minCol; col <= maxCol; col++) {
+      if (tileAt(col, row)) return false;
+    }
+  }
+  const point = { x, y };
+  return (tank === battle.player || !overlaps(point, battle.player, TANK_SIZE * 2)) &&
+    !battle.enemies.some((enemy) => enemy !== tank && overlaps(point, enemy, TANK_SIZE * 2));
+}
+
+function fire(tank, friendly) {
+  const direction = DIRECTIONS[tank.dir];
+  battle.bullets.push({
+    x: tank.x + direction.x * TANK_SIZE, y: tank.y + direction.y * TANK_SIZE,
+    dir: tank.dir, friendly, speed: friendly ? 375 : 198,
+  });
+  if (friendly) tone("fire");
+}
+
+function updatePlayer(dt) {
+  const player = battle.player;
+  player.cooldown -= dt;
+  player.shield = Math.max(0, player.shield - dt);
+  player.rapid = Math.max(0, player.rapid - dt);
+  const activeControls = [...keys, ...touchKeys.values()];
+  const movement = activeControls.findLast((key) => DIRECTION_KEYS.has(key));
+  if (movement) {
+    player.dir = DIRECTION_KEYS.get(movement);
+    const direction = DIRECTIONS[player.dir];
+    const x = player.x + direction.x * 120 * dt;
+    const y = player.y + direction.y * 120 * dt;
+    if (canMove(player, x, y)) {
+      player.x = x;
+      player.y = y;
+    }
+  }
+  if (activeControls.includes("Space") && player.cooldown <= 0) {
+    fire(player, true);
+    player.cooldown = player.rapid ? 0.14 : 0.32;
+  }
+  battle.supplies = battle.supplies.filter((supply) => {
+    supply.ttl -= dt;
+    if (!overlaps(player, supply, 19)) return supply.ttl > 0;
+    if (supply.kind === "heal") battle.armor = Math.min(3, battle.armor + 1);
+    else player.rapid = 9;
+    tone("supply");
+    updateStats();
+    return false;
+  });
+}
+
+function spawnEnemy(dt, chapter) {
+  battle.spawnTimer -= dt;
+  if (!battle.queue.length || battle.enemies.length >= chapter.limit || battle.spawnTimer > 0) return;
+  for (let offset = 0; offset < SPAWNS.length; offset++) {
+    const index = (battle.spawnIndex + offset) % SPAWNS.length;
+    const col = SPAWNS[index];
+    const x = (col + 0.5) * TILE;
+    const y = TILE / 2;
+    if (!canMove(null, x, y)) continue;
+    battle.enemies.push({
+      x, y, col, row: 0, dir: 2, type: battle.queue[0], armor: ENEMY_TYPES[battle.queue.shift()].armor,
+      cooldown: 1 + Math.random(), target: null,
+    });
+    battle.spawnIndex = (index + 1) % SPAWNS.length;
+    battle.spawnTimer = 1.04;
+    burst(x, y, "#d5aa79", 9);
+    return;
+  }
+}
+
+function chooseDirection(enemy) {
+  const choices = DIRECTIONS.map((direction, dir) => {
+    const col = enemy.col + direction.x;
+    const row = enemy.row + direction.y;
+    const type = tileAt(col, row);
+    const target = { x: (col + 0.5) * TILE, y: (row + 0.5) * TILE, col, row };
+    const blocked = battle.enemies.some((other) => other !== enemy && (
+      overlaps(other, target, TANK_SIZE * 2) ||
+      (other.target?.col === col && other.target?.row === row)
+    ));
+    const cost = (fieldDistances[row]?.[col] ?? Infinity) + (type.startsWith("b") ? 5 : 0);
+    return { dir, target, type, cost: cost + (blocked ? 18 : 0) + Math.random() * 8 };
+  }).sort((a, b) => a.cost - b.cost);
+  const choice = choices.find((option) => Number.isFinite(option.cost));
+  if (!choice) return;
+  enemy.dir = choice.dir;
+  if (!choice.type) enemy.target = choice.target;
+  enemy.turnDelay = choice.type ? 0.65 : 0.14;
+}
+
+function updateEnemies(dt, chapter) {
+  for (const enemy of battle.enemies) {
+    const type = ENEMY_TYPES[enemy.type];
+    enemy.cooldown -= dt;
+    enemy.turnDelay = (enemy.turnDelay ?? 0) - dt;
+    if (!enemy.target && enemy.turnDelay <= 0) chooseDirection(enemy);
+    if (enemy.target) {
+      const target = enemy.target;
+      const direction = DIRECTIONS[enemy.dir];
+      const distance = Math.abs(target.x - enemy.x) + Math.abs(target.y - enemy.y);
+      const step = Math.min(distance, (type.speed + chapter.speed) * dt);
+      const sign = target.retreat ? -1 : 1;
+      const x = enemy.x + direction.x * step * sign;
+      const y = enemy.y + direction.y * step * sign;
+      if (canMove(enemy, x, y)) {
+        enemy.x = x;
+        enemy.y = y;
+        if (step === distance) {
+          enemy.x = target.x;
+          enemy.y = target.y;
+          enemy.col = target.col;
+          enemy.row = target.row;
+          enemy.target = null;
+        }
+      } else if (!target.retreat) {
+        const centerX = (enemy.col + 0.5) * TILE;
+        const centerY = (enemy.row + 0.5) * TILE;
+        enemy.target = enemy.x === centerX && enemy.y === centerY ? null : {
+          x: centerX, y: centerY, col: enemy.col, row: enemy.row, retreat: true,
+        };
+      }
+    }
+    if (enemy.cooldown <= 0) {
+      fire(enemy, false);
+      enemy.cooldown = type.interval + Math.random() * 0.8 - chapter.speed / 45;
+    }
+  }
+}
+
+function hitTerrain(shot, col, row, tile) {
+  if (tile.startsWith("b")) {
+    battle.terrain[row][col] = tile === "b2" ? "b1" : "";
+    terrainDirty = true;
+    if (tile === "b1") updateDistances();
+  }
+  if (tile === "base" && !shot.friendly) {
+    battle.baseHealth -= 1;
+    terrainDirty = true;
+    if (!battle.baseHealth) finish("lost");
+    updateStats();
+  }
+  burst(shot.x, shot.y, tile === "s" ? "#e1d3a0" : "#e09255", 8);
+}
+
+function hitTank(shot) {
+  if (!shot.friendly) {
+    if (!overlaps(shot, battle.player, TANK_SIZE + 2)) return false;
+    if (!battle.player.shield) {
+      battle.armor -= 1;
+      battle.player.shield = 1.3;
+      burst(shot.x, shot.y, "#e6ae64", 14);
+      tone("hit");
+      if (!battle.armor) finish("lost");
+      updateStats();
+    }
+    return true;
+  }
+
+  const index = battle.enemies.findIndex((enemy) => overlaps(shot, enemy, TANK_SIZE + 2));
+  if (index === -1) return false;
+  const enemy = battle.enemies[index];
+  enemy.armor -= 1;
+  burst(shot.x, shot.y, "#f3b978", enemy.armor ? 7 : 20);
+  tone(enemy.armor ? "hit" : "burst");
+  if (!enemy.armor) {
+    battle.enemies.splice(index, 1);
+    battle.kills += 1;
+    battle.score += ENEMY_TYPES[enemy.type].score;
+    if (battle.kills % 4 === 0) {
+      battle.supplies.push({
+        x: enemy.x, y: enemy.y, kind: battle.kills % 8 === 4 ? "rapid" : "heal", ttl: 14,
+      });
+    }
+    updateStats();
+  }
+  return true;
+}
+
+function updateBullets(dt) {
+  const surviving = [];
+  for (const shot of battle.bullets) {
+    if (mode !== "playing") break;
+    const other = surviving.find((candidate) => !candidate.spent && candidate.friendly !== shot.friendly &&
+      overlaps(shot, candidate, 9));
+    if (other) {
+      other.spent = true;
+      burst(shot.x, shot.y, "#f2d6a5", 4);
+      continue;
+    }
+    const direction = DIRECTIONS[shot.dir];
+    const pieces = Math.ceil(shot.speed * dt / 4);
+    let collided = false;
+    for (let index = 0; index < pieces; index++) {
+      shot.x += direction.x * shot.speed * dt / pieces;
+      shot.y += direction.y * shot.speed * dt / pieces;
+      const col = Math.floor(shot.x / TILE);
+      const row = Math.floor(shot.y / TILE);
+      const tile = tileAt(col, row);
+      if (tile && tile !== "w") {
+        hitTerrain(shot, col, row, tile);
+        collided = true;
+        break;
+      }
+      if (hitTank(shot)) {
+        collided = true;
+        break;
+      }
+    }
+    if (!collided) surviving.push(shot);
+  }
+  battle.bullets = surviving.filter((shot) => !shot.spent);
+}
+
+function updateBattle(dt) {
+  const { chapter } = getLevel(battle.level);
+  updatePlayer(dt);
+  spawnEnemy(dt, chapter);
+  updateEnemies(dt, chapter);
+  updateBullets(dt);
+  if (mode === "playing" && !battle.queue.length && !battle.enemies.length) {
+    finish(battle.level === LEVEL_COUNT ? "won" : "clear");
+  }
+  sinceSave += dt;
+  if (sinceSave >= 2) storeBattle();
+}
+
+function burst(x, y, color, count) {
+  for (let index = 0; index < count; index++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 18 + Math.random() * 125;
+    particles.push({
+      x, y, color, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+      life: 0.14 + Math.random() * 0.28, size: 2 + Math.random() * 3,
+    });
+  }
+}
+
+function updateParticles(dt) {
+  particles = particles.filter((particle) => {
+    particle.x += particle.vx * dt;
+    particle.y += particle.vy * dt;
+    particle.life -= dt;
+    return particle.life > 0;
+  });
+}
+
+function enableAudio() {
+  if (save.muted) return;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  audioContext ||= new Audio();
+  if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+}
+
+function tone(name) {
+  if (save.muted || audioContext?.state !== "running") return;
+  const notes = {
+    fire: [185, 64, 0.08], hit: [135, 70, 0.12], burst: [92, 35, 0.2],
+    supply: [360, 735, 0.22], win: [294, 784, 0.45], lose: [226, 55, 0.42],
+  };
+  const [from, to, duration] = notes[name];
+  const now = audioContext.currentTime;
+  const oscillator = audioContext.createOscillator();
+  const volume = audioContext.createGain();
+  oscillator.type = "triangle";
+  oscillator.frequency.setValueAtTime(from, now);
+  oscillator.frequency.exponentialRampToValueAtTime(to, now + duration);
+  volume.gain.setValueAtTime(0.15, now);
+  volume.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  oscillator.connect(volume).connect(audioContext.destination);
+  oscillator.start(now);
+  oscillator.stop(now + duration);
+}
+
+function rect(ctx, color, x, y, width, height) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, width, height);
+}
+
+function paintGround() {
+  const ctx = terrainContext;
+  rect(ctx, "#1c1e15", 0, 0, canvas.width, canvas.height);
+  for (let row = 0; row < HEIGHT; row++) {
+    for (let col = 0; col < WIDTH; col++) {
+      const x = col * TILE;
+      const y = row * TILE;
+      const grain = (col * 37 + row * 53 + col * row * 13) % 17;
+      rect(ctx, ["#202217", "#23251a", "#22241a"][grain % 3], x, y, TILE - 1, TILE - 1);
+      rect(ctx, "#303225", x + grain + 2, y + 7, 5, 1);
+      rect(ctx, "#2c2e21", x + 27 - grain, y + 21, 2, 2);
+      if (grain % 3 === 0) rect(ctx, "#3a3b2b", x + 7, y + 24, 3, 1);
+      const terrain = tileAt(col, row);
+      if (terrain === "s") paintSteel(ctx, x, y);
+      if (terrain.startsWith("b") && terrain !== "base") paintBricks(ctx, x, y, terrain === "b1");
+      if (terrain === "w") paintWater(ctx, x, y, grain);
+      if (terrain === "base") paintBase(ctx, x, y);
+    }
+  }
+  terrainDirty = false;
+}
+
+function paintSteel(ctx, x, y) {
+  rect(ctx, "#37392f", x, y, 31, 31);
+  rect(ctx, "#929480", x + 1, y + 1, 29, 28);
+  rect(ctx, "#656a57", x + 3, y + 3, 25, 25);
+  rect(ctx, "#585b4d", x + 5, y + 6, 21, 19);
+  rect(ctx, "#626554", x + 8, y + 8, 15, 13);
+  for (const [dx, dy] of [[4, 4], [25, 4], [4, 25], [25, 25]]) {
+    rect(ctx, "#aaa88f", x + dx, y + dy, 2, 2);
+  }
+}
+
+function paintBricks(ctx, x, y, damaged) {
+  rect(ctx, damaged ? "#3c2b1e" : "#493021", x, y, 31, 31);
+  for (let row = 0; row < 3; row++) {
+    for (let col = -1; col < 2; col++) {
+      const left = Math.max(0, col * 16 + (row % 2) * 8);
+      const right = Math.min(31, col * 16 + 15 + (row % 2) * 8);
+      if (right <= left || (damaged && (row + col) % 3 === 1)) continue;
+      rect(ctx, row === 1 ? "#865234" : "#9a5d3c", x + left, y + row * 10 + 1, right - left, 9);
+      rect(ctx, "#b47951", x + left, y + row * 10 + 1, right - left, 1);
+      rect(ctx, "#754630", x + left + 2, y + row * 10 + 6, Math.min(4, right - left - 2), 1);
+    }
+  }
+}
+
+function paintWater(ctx, x, y, grain) {
+  rect(ctx, "#294942", x, y, 32, 32);
+  rect(ctx, "#355d54", x, y + 3, 32, 1);
+  rect(ctx, "#2e5149", x, y + 15, 32, 1);
+  for (let index = 0; index < 3; index++) {
+    rect(ctx, index === 1 ? "#436b5f" : "#385b50", x + (grain + index * 5) % 19, y + 6 + index * 9, 11, 2);
+  }
+}
+
+function paintBase(ctx, x, y) {
+  const intact = battle.baseHealth > 0;
+  rect(ctx, "#424a28", x, y, 32, 32);
+  rect(ctx, intact ? "#a1aa59" : "#805c3d", x + 2, y + 2, 28, 28);
+  rect(ctx, "#252b17", x + 5, y + 5, 22, 22);
+  rect(ctx, intact ? "#cbd87a" : "#7e593d", x + 8, y + 9, 16, 5);
+  rect(ctx, intact ? "#adba61" : "#71442f", x + 12, y + 13, 8, 9);
+  rect(ctx, "#252b17", x + 15, y + 15, 2, 7);
+  rect(ctx, intact ? "#d7df86" : "#503b29", x + 13, y + 8, 6, 5);
+  for (let index = 0; index < battle.baseHealth; index++) rect(ctx, "#e7ee99", x + 9 + index * 5, y + 25, 4, 2);
+}
+
+function paintTank(tank, friendly) {
+  const ctx = context;
+  const colors = friendly ? { light: "#d8e88a", dark: "#899c47" } : ENEMY_TYPES[tank.type];
+  ctx.save();
+  ctx.translate(Math.round(tank.x), Math.round(tank.y));
+  ctx.rotate(tank.dir * Math.PI / 2);
+  if (friendly && tank.shield && Math.floor(elapsed * 13) % 2 === 0 && mode === "playing") {
+    ctx.strokeStyle = "#d9ee7599";
+    ctx.strokeRect(-15, -15, 30, 30);
+  }
+  rect(ctx, "#11130d", -14, -11, 28, 25);
+  for (const x of [-13, 7]) {
+    rect(ctx, "#34372b", x, -12, 6, 24);
+    for (let y = -10; y < 12; y += 5) rect(ctx, "#64664d", x, y, 6, 2);
+  }
+  rect(ctx, colors.dark, -7, -10, 14, 21);
+  rect(ctx, colors.light, -6, -9, 12, 14);
+  rect(ctx, colors.dark, -4, -4, 8, 8);
+  rect(ctx, colors.light, -2, -16, 4, 15);
+  rect(ctx, "#292c1b", -1, -16, 2, 3);
+  rect(ctx, "#403d29", -5, 7, 3, 2);
+  rect(ctx, "#403d29", 2, 7, 3, 2);
+  if (!friendly && tank.armor > 1) rect(ctx, "#f1dbbf", -3, 4, 6, 2);
+  ctx.restore();
+}
+
+function render() {
+  if (terrainDirty) paintGround();
+  context.drawImage(terrainCanvas, 0, 0);
+  if (mode === "menu" && !battle.enemies.length) {
+    for (const [index, col] of SPAWNS.entries()) {
+      paintTank({ x: (col + 0.5) * TILE, y: 1.5 * TILE, dir: 2, type: index }, false);
+    }
+  }
+  for (const supply of battle.supplies) {
+    if (supply.ttl < 3 && Math.floor(elapsed * 8) % 2 === 0) continue;
+    const color = supply.kind === "heal" ? "#d9ee75" : "#f2b770";
+    rect(context, "#28271b", supply.x - 9, supply.y - 9, 18, 18);
+    context.strokeStyle = color;
+    context.strokeRect(supply.x - 9, supply.y - 9, 18, 18);
+    context.font = "bold 15px monospace";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillStyle = color;
+    context.fillText(supply.kind === "heal" ? "+" : "↟", supply.x, supply.y);
+  }
+  for (const enemy of battle.enemies) paintTank(enemy, false);
+  if (battle.armor) paintTank(battle.player, true);
+  for (const shot of battle.bullets) {
+    rect(context, shot.friendly ? "#e9f7a2" : "#fac28a", shot.x - 2, shot.y - 2, 4, 4);
+  }
+  for (const particle of particles) {
+    context.globalAlpha = Math.min(1, particle.life * 6);
+    rect(context, particle.color, Math.round(particle.x), Math.round(particle.y), Math.ceil(particle.size), Math.ceil(particle.size));
+  }
+  context.globalAlpha = 1;
+}
+
+get("primary").addEventListener("click", playPrimary);
+get("secondary").addEventListener("click", () => start(battle.level));
+get("restart").addEventListener("click", () => {
+  enableAudio();
+  start(battle.level);
+});
+get("pause").addEventListener("click", togglePause);
+get("sound").addEventListener("click", () => {
+  save.muted = !save.muted;
+  enableAudio();
+  storeBattle();
+  updateInterface();
+});
+get("level-select").addEventListener("change", (event) => {
+  enableAudio();
+  start(Number(event.target.value));
+});
+window.addEventListener("keydown", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target instanceof HTMLSelectElement) return;
+  const key = event.code;
+  if (key === "KeyP" || key === "Escape") {
+    if (!event.repeat) togglePause();
+    return;
+  }
+  if (key === "Enter" && mode !== "playing" && !(event.target instanceof HTMLButtonElement)) {
+    event.preventDefault();
+    if (!event.repeat) playPrimary();
+    return;
+  }
+  if (mode !== "playing" || (!DIRECTION_KEYS.has(key) && key !== "Space")) return;
+  event.preventDefault();
+  enableAudio();
+  keys.add(key);
+});
+window.addEventListener("keyup", (event) => keys.delete(event.code));
+window.addEventListener("blur", () => {
+  if (mode === "playing") setMode("paused");
+});
+window.addEventListener("pagehide", storeBattle);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && mode === "playing") setMode("paused");
+});
+
+for (const button of document.querySelectorAll("[data-control]")) {
+  button.addEventListener("pointerdown", (event) => {
+    if (mode !== "playing") return;
+    event.preventDefault();
+    enableAudio();
+    button.setPointerCapture(event.pointerId);
+    touchKeys.set(event.pointerId, button.dataset.control);
+    button.classList.add("held");
+  });
+  for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    button.addEventListener(name, (event) => {
+      touchKeys.delete(event.pointerId);
+      if (![...touchKeys.values()].includes(button.dataset.control)) button.classList.remove("held");
+    });
+  }
+}
+
+let previousTime = performance.now();
+function frame(now) {
+  const dt = Math.min((now - previousTime) / 1000, 0.035);
+  previousTime = now;
+  elapsed += dt;
+  if (mode === "playing" && dt > 0) updateBattle(dt);
+  if (mode !== "paused") updateParticles(dt);
+  render();
+  requestAnimationFrame(frame);
+}
+
+updateDistances();
+updateInterface();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
