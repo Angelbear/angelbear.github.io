@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#151612">
+<meta name="theme-color" content="#171719">
 <title>坦克大战 · 钢铁防线</title>
 <style>
-:root{color-scheme:dark;--bg:#151612;--panel:#1d1f19;--line:#3d4034;--muted:#a5a897;--ink:#f1efdc;--lime:#d9ee75;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root{color-scheme:dark;--bg:#171719;--panel:#222226;--line:#474448;--muted:#bcb4af;--ink:#fff0d5;--amber:#ffcf68;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(ellipse at 48% 0%,#282a1e 0%,transparent 65%),var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg)}
 button,select{font:inherit;color:inherit}
 button{cursor:pointer}
-button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:4px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
 [hidden]{display:none!important}
 .shell{max-width:1280px;margin:auto;padding:0 36px}
 header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .identity{display:flex;gap:13px;align-items:center}
-.mark{width:39px;height:39px;display:grid;place-items:center;background:var(--lime);color:#222719}
+.mark{width:39px;height:39px;display:grid;place-items:center;background:var(--amber);color:#322019;box-shadow:inset -3px -3px #b57332}
 .mark i{display:block;width:3px;height:3px;background:currentColor;box-shadow:0 -9px,0 -6px,0 -3px,-6px 0,-3px 0,3px 0,6px 0,-9px 3px,-6px 3px,-3px 3px,0 3px,3px 3px,6px 3px,9px 3px,-9px 6px,-6px 6px,0 6px,6px 6px,9px 6px,-9px 9px,-6px 9px,6px 9px,9px 9px}
 .identity strong{display:block;font-size:17px;letter-spacing:.15em}
 .identity small,.micro{font:700 10px var(--mono);letter-spacing:.16em;color:var(--muted)}
 .header-actions,.board-actions{display:flex;align-items:center;gap:8px}
-.icon-button{border:1px solid var(--line);background:#24261e;min-width:38px;height:36px;display:grid;place-items:center}
-.icon-button:hover,.level-select:hover{background:#303429;border-color:#777d62}
+.icon-button{border:1px solid var(--line);background:#28282e;min-width:38px;height:36px;display:grid;place-items:center}
+.icon-button:hover,.level-select:hover{background:#39343b;border-color:#9a7862}
 .icon-button:disabled{opacity:.45;cursor:default}
 .icon-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 main{padding-top:35px}
@@ -31,70 +31,73 @@ h1,h2,h3,p{margin:0}
 .heading h1{font-size:30px;line-height:1.2;letter-spacing:.05em}
 .heading p{margin-top:7px;color:var(--muted);font-size:13px}
 .save-status{font:11px var(--mono);color:#c4c7af;display:flex;align-items:center;gap:8px;white-space:nowrap;padding-bottom:3px}
-.save-status::before,.led{content:"";width:6px;height:6px;background:var(--lime);box-shadow:0 0 10px #d9ee7560;display:inline-block}
+.save-status::before,.led{content:"";width:6px;height:6px;background:var(--amber);box-shadow:0 0 8px #ffcf6860;display:inline-block}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 266px;gap:16px;align-items:start}
 .frame,.panel{border:1px solid var(--line);background:var(--panel)}
 .board-bar{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 15px;gap:8px}
 .board-bar .micro{display:flex;align-items:center;gap:9px;white-space:nowrap}
 .board-actions .icon-button{height:28px;min-width:30px}
-.arena{position:relative;overflow:hidden;background:#181a14;aspect-ratio:3/2;border-block:1px solid var(--line)}
+.arena{position:relative;overflow:hidden;background:#0a0d13;border:5px solid #3c393e;border-top-color:#51494d;border-right-color:#2d292e;border-bottom-color:#2d292e}
+.arena::after{content:"";pointer-events:none;position:absolute;inset:0;z-index:1;opacity:.21;background:repeating-linear-gradient(transparent 0 3px,#000 3px 4px)}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px;background:radial-gradient(ellipse at center,#13150eec 0%,#151611c9 48%,#15161145 100%)}
-.overlay::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#0a0a071c 3px 4px)}
-.overlay-panel{position:relative;width:min(84%,520px);padding:24px clamp(12px,3vw,35px) 26px}
-.overlay-panel::before,.overlay-panel::after{content:"";position:absolute;pointer-events:none;width:21px;height:21px;border:solid #b5c173}
-.overlay-panel::before{left:0;top:0;border-width:1px 0 0 1px}
-.overlay-panel::after{right:0;bottom:0;border-width:0 1px 1px 0}
-.eyebrow{font:700 12px var(--mono);letter-spacing:.32em;color:var(--lime)}
-.overlay h2{font-size:clamp(34px,6.5vw,80px);font-weight:1000;letter-spacing:.08em;line-height:1.12;color:#f3efda;text-shadow:3px 5px #3b4428;margin:10px -.08em 14px 0}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;background:#0809109e}
+.overlay[data-mode="menu"]{background:#08091094}
+.overlay-panel{position:relative;z-index:2;width:min(86%,520px);padding:25px clamp(12px,3vw,35px) 27px;background:#101018;box-shadow:0 -4px #9b4b35,4px 0 #9b4b35,0 4px #5b2c28,-4px 0 #9b4b35,inset 0 3px #cc7851,inset 0 -3px #693631}
+.eyebrow{font:700 12px var(--mono);letter-spacing:.25em;color:var(--amber)}
+.wordmark{width:min(100%,325px);height:auto;margin:0 auto 8px}
+.overlay h2{font-size:clamp(34px,6vw,66px);font-weight:1000;letter-spacing:.08em;line-height:1.12;color:#ffdc9b;text-shadow:2px 2px #b26442,4px 4px #713d3a;margin:10px -.08em 14px 0}
+.overlay[data-mode="menu"] h2{font-size:clamp(26px,4.5vw,49px);margin-top:3px}
 .overlay p{font-size:14px;color:#c7cbb3;line-height:1.55}
 .start-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:23px}
-.primary,.secondary{font-size:14px;letter-spacing:.07em;font-weight:800;min-height:42px;padding:0 19px;border:1px solid var(--lime)}
-.primary{background:var(--lime);color:#1b2111;box-shadow:0 3px #75853c}
-.primary:hover{background:#ebfca3}
-.secondary{border-color:#666d51;background:#242920}
-.secondary:hover{background:#373f2d}
+.primary,.secondary{font-size:14px;letter-spacing:.07em;font-weight:800;min-height:42px;padding:0 19px;border:1px solid var(--amber)}
+.primary{background:var(--amber);color:#322019;box-shadow:0 3px #a56431}
+.primary:hover{background:#ffdf91}
+.secondary{border-color:#775749;background:#2e262b}
+.secondary:hover{background:#493538}
 .overlay .hint{display:block;margin-top:16px;color:#a5ab90;font:11px var(--mono);letter-spacing:.07em}
 .legend{min-height:46px;padding:8px 14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:11px}
 .legend span{display:flex;align-items:center;gap:7px}
-.swatch{width:12px;height:12px;background:#915437;border:1px solid #ae7651}
-.swatch.steel{background:#58594d;border-color:#8b8a76}
-.swatch.water{background:#335650;border-color:#517771}
-.swatch.base{background:#747b40;border-color:#c2d064}
+.swatch{width:12px;height:12px;background:#bc6244;border:1px solid #ee9362}
+.swatch.steel{background:#697086;border-color:#b7bdcb}
+.swatch.water{background:#225675;border-color:#3c92a6}
+.swatch.base{background:#785762;border-color:#f9c66c}
 .sidebar{display:grid;gap:13px}
 .panel{padding:15px}
 .panel h2{font-size:13px;letter-spacing:.1em;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .panel h2 span{font:10px var(--mono);letter-spacing:.15em;color:var(--muted)}
 .level-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.level-value{font:800 37px/.9 var(--mono);color:var(--lime);white-space:nowrap}
+.level-value{font:800 37px/.9 var(--mono);color:var(--amber);white-space:nowrap}
 .level-value small{font:12px var(--mono);color:var(--muted)}
 #unlocked{white-space:nowrap;letter-spacing:0}
-.level-select{max-width:100%;width:100%;margin-top:12px;padding:7px 9px;border:1px solid var(--line);background:#24261e;font-size:12px}
+.level-select{max-width:100%;width:100%;margin-top:12px;padding:7px 9px;border:1px solid var(--line);background:#28282e;font-size:12px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:13px 8px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .stat span{font-size:11px;color:var(--muted);display:block}
 .stat strong{display:block;margin-top:3px;color:var(--ink);font:700 19px var(--mono)}
-.stat strong.health{color:var(--lime);letter-spacing:2px;font-size:16px}
+.stat strong.health{color:var(--amber);letter-spacing:2px;font-size:16px}
+.enemy-dots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:12px}
+.enemy-dots i{width:8px;height:7px;background:var(--amber);clip-path:polygon(37% 0,63% 0,63% 29%,100% 29%,100% 100%,0 100%,0 29%,37% 29%)}
+.enemy-dots .defeated{background:#635259}
 .rule{color:#c6c8b5;font-size:12px;line-height:1.7}
 .control-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;color:#c6c8b5;font-size:12px}
 .keys{display:flex;gap:3px}
-kbd{display:inline-grid;place-items:center;min-width:21px;height:22px;padding:0 4px;background:#2a2d23;border:1px solid #484d3c;border-bottom-width:2px;font:11px var(--mono);color:var(--ink)}
+kbd{display:inline-grid;place-items:center;min-width:21px;height:22px;padding:0 4px;background:#2c2b31;border:1px solid #545059;border-bottom-width:2px;font:11px var(--mono);color:var(--ink)}
 footer{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px}
 footer a{color:inherit;text-decoration:none}
-footer a:hover{color:var(--lime)}
+footer a:hover{color:var(--amber)}
 .touch{display:none;justify-content:space-between;align-items:center;padding:14px 10px;gap:12px}
-.touch button{touch-action:none;user-select:none;-webkit-user-select:none;width:47px;height:42px;color:var(--ink);background:#292d22;border:1px solid #535a41}
-.touch button.held{background:#4a5731}
+.touch button{touch-action:none;user-select:none;-webkit-user-select:none;width:47px;height:42px;color:var(--ink);background:#303039;border:1px solid #5a5156}
+.touch button.held{background:#62505a}
 .dpad{display:grid;grid-template-columns:repeat(3,47px);gap:4px}
 .dpad [data-control="ArrowUp"]{grid-column:2}
 .dpad [data-control="ArrowLeft"]{grid-row:2;grid-column:1}
 .dpad [data-control="ArrowDown"]{grid-row:2;grid-column:2}
 .dpad [data-control="ArrowRight"]{grid-row:2;grid-column:3}
-.touch .fire{width:77px;height:58px;color:#212614;font-weight:800;background:var(--lime)}
-.touch .fire.held{background:#a8ba55}
+.touch .fire{width:77px;height:58px;color:#35221b;font-weight:800;background:var(--amber)}
+.touch .fire.held{background:#dda453}
 @media(any-pointer:coarse){.touch{display:flex}}
 @media(pointer:coarse){.keyboard-panel{display:none}}
 @media(max-width:850px){.shell{padding:0 18px}.layout{grid-template-columns:minmax(0,1fr) 215px;gap:11px}.panel{padding:12px}}
-@media(max-width:660px){header{height:61px}main{padding-top:22px}.layout{grid-template-columns:1fr}.sidebar{grid-template-columns:1fr 1fr;gap:9px}.keyboard-panel{grid-column:1/-1}.heading h1{font-size:24px}.heading p{font-size:11px}.save-status{font-size:10px}.arena{aspect-ratio:3/2}.overlay-panel{width:100%;padding:8px 8px 10px}.overlay h2{margin:6px 0 8px}.overlay p{font-size:12px}.eyebrow{font-size:10px}.start-actions{margin-top:12px}.primary,.secondary{min-height:34px;padding:0 10px;font-size:12px}.overlay .hint{margin-top:11px}.legend{gap:8px 13px}.board-bar{height:39px}}
+@media(max-width:660px){header{height:61px}main{padding-top:22px}.layout{grid-template-columns:1fr}.sidebar{grid-template-columns:1fr 1fr;gap:9px}.keyboard-panel{grid-column:1/-1}.heading h1{font-size:24px}.heading p{font-size:11px}.save-status{font-size:10px}.arena{border-width:3px}.overlay-panel{width:96%;padding:11px 8px 13px}.overlay h2{margin:6px 0 8px}.overlay p{font-size:12px}.wordmark{width:min(85%,240px);margin-bottom:4px}.eyebrow{font-size:10px}.start-actions{margin-top:10px}.primary,.secondary{min-height:34px;padding:0 10px;font-size:12px}.overlay .hint{margin-top:10px}.legend{gap:8px 13px}.board-bar{height:39px}.enemy-dots{grid-template-columns:repeat(5,1fr)}}
 @media(max-width:370px){.shell{padding:0 10px}.overlay p{font-size:11px}.overlay .hint{display:none}}
 @media(max-width:660px){.level-value{font-size:29px}.keyboard-panel{order:1}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
@@ -126,6 +129,7 @@ footer a:hover{color:var(--lime)}
         <canvas id="field" width="768" height="512" aria-label="俯视坦克战场"></canvas>
         <div class="overlay" id="overlay">
           <div class="overlay-panel">
+            <canvas class="wordmark" id="wordmark" width="67" height="9" aria-hidden="true"></canvas>
             <div class="eyebrow" id="eyebrow">STEEL FRONT</div>
             <h2 id="overlay-title">坦克大战</h2>
             <p id="overlay-description">驾驶坦克，歼灭敌军，守住你的基地。</p>
@@ -156,6 +160,7 @@ footer a:hover{color:var(--lime)}
           <div class="stat"><span>坦克装甲</span><strong class="health" id="lives">■■■</strong></div>
           <div class="stat"><span>基地耐久</span><strong class="health" id="base-health">■■■</strong></div>
         </div>
+        <div class="enemy-dots" id="enemy-dots" aria-hidden="true"></div>
       </section>
       <section class="panel keyboard-panel">
         <h2>操作 <span>CONTROLS</span></h2>
@@ -166,7 +171,7 @@ footer a:hover{color:var(--lime)}
       </section>
       <section class="panel">
         <h2>战场补给 <span>SUPPLY</span></h2>
-        <p class="rule">拾取 <b style="color:var(--lime)">＋</b> 恢复一格装甲，拾取 <b style="color:#f4b96c">↟</b> 获得限时快速射击。</p>
+        <p class="rule">拾取 <b style="color:var(--amber)">＋</b> 恢复一格装甲，拾取 <b style="color:#f4b96c">↟</b> 获得限时快速射击。</p>
       </section>
     </aside>
   </div>
@@ -250,10 +255,41 @@ const STORAGE_KEY = "steel-front:save:v1";
 const TANK_SIZE = 11;
 const PLAYER = { x: 10.5 * TILE, y: 14.5 * TILE, dir: 0 };
 const ENEMY_TYPES = [
-  { armor: 1, speed: 55, score: 100, interval: 1.7, light: "#eeaa77", dark: "#a5503b" },
-  { armor: 1, speed: 85, score: 150, interval: 1.5, light: "#efcd84", dark: "#a87237" },
-  { armor: 2, speed: 45, score: 250, interval: 1.4, light: "#d5b3a2", dark: "#925c56" },
+  { armor: 1, speed: 55, score: 100, interval: 1.7, palette: ["#5a2d37", "#ae5250", "#f79d81", "#ffcfab"] },
+  { armor: 1, speed: 85, score: 150, interval: 1.5, palette: ["#17454d", "#358881", "#8bd4ae", "#c7f2cd"] },
+  { armor: 2, speed: 45, score: 250, interval: 1.4, palette: ["#3e3b60", "#69688f", "#b1adda", "#e3dbe7"] },
 ];
+const PLAYER_PALETTE = ["#6b392d", "#b36b32", "#ffc35c", "#ffedb0"];
+const WORDMARK_GLYPHS = {
+  S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+  T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+  E: ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+  L: ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+  F: ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+  R: ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+  O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+  N: ["10001", "11001", "11001", "10101", "10011", "10011", "10001"],
+};
+const STAGE_CUES = {
+  start: {
+    step: 0.145,
+    lead: [69, null, 72, 76, 74, null, 77, 76, 72, 74, null, 81, 79, 76, 74, 69],
+    harmony: [null, null, 64, null, 65, null, 69, null, 67, null, 65, null, 64, null, 65, 64],
+    bass: [45, null, 45, null, 41, null, 41, null, 43, null, 43, null, 45, null, 40, 45],
+  },
+  win: {
+    step: 0.155,
+    lead: [72, 76, 79, null, 81, 84, 83, 84],
+    harmony: [null, 64, 67, null, 69, 72, 67, 76],
+    bass: [48, null, 55, null, 53, null, 55, 48],
+  },
+  lose: {
+    step: 0.185,
+    lead: [76, null, 75, 71, 67, null, 66, 64],
+    harmony: [null, null, 63, null, 62, null, 59, 60],
+    bass: [40, null, 39, null, 38, null, 35, 40],
+  },
+};
 
 const get = (id) => document.getElementById(id);
 const canvas = get("field");
@@ -324,6 +360,10 @@ let terrainDirty = true;
 let particles = [];
 let fieldDistances = [];
 let audioContext;
+let audioOutput;
+let cueOutput;
+let noiseBuffer;
+let narrowPulse;
 let sinceSave = 0;
 let elapsed = 0;
 
@@ -343,6 +383,7 @@ function start(level, score = 0) {
   particles = [];
   updateDistances();
   setMode("playing");
+  playCue("start");
 }
 
 function clearControls() {
@@ -352,6 +393,7 @@ function clearControls() {
 }
 
 function setMode(nextMode) {
+  stopCue();
   mode = nextMode;
   clearControls();
   storeBattle();
@@ -371,8 +413,8 @@ function togglePause() {
 function finish(result) {
   battle.result = result;
   if (result === "clear") save.unlocked = Math.max(save.unlocked, battle.level + 1);
-  tone(result === "lost" ? "lose" : "win");
   setMode(result);
+  playCue(result === "lost" ? "lose" : "win");
 }
 
 function formatLevel(value) {
@@ -380,12 +422,20 @@ function formatLevel(value) {
 }
 
 function updateStats() {
-  get("enemies").textContent = battle.queue.length + battle.enemies.length;
+  const remaining = battle.queue.length + battle.enemies.length;
+  get("enemies").textContent = remaining;
   get("score").textContent = String(battle.score).padStart(4, "0");
   for (const [id, value] of [["lives", battle.armor], ["base-health", battle.baseHealth]]) {
     get(id).textContent = "■".repeat(value) + "□".repeat(3 - value);
     get(id).setAttribute("aria-label", value + " / 3");
   }
+  const enemyDots = get("enemy-dots");
+  const total = getLevel(battle.level).chapter.enemies;
+  enemyDots.replaceChildren(...Array.from({ length: total }, (_, index) => {
+    const dot = document.createElement("i");
+    if (index >= remaining) dot.classList.add("defeated");
+    return dot;
+  }));
 }
 
 function updateInterface() {
@@ -404,6 +454,9 @@ function updateInterface() {
   get("pause").setAttribute("aria-label", mode === "paused" ? "继续" : "暂停");
   get("pause-symbol").setAttribute("d", mode === "paused" ? "m9 5 10 7-10 7z" : "M9 5v14m6-14v14");
   get("overlay").hidden = mode === "playing";
+  get("overlay").dataset.mode = mode;
+  get("wordmark").hidden = mode !== "menu";
+  get("eyebrow").hidden = mode === "menu";
   updateStats();
   if (mode === "playing") return;
 
@@ -425,7 +478,8 @@ function updateInterface() {
 
 function playPrimary() {
   enableAudio();
-  if (mode === "menu" || mode === "paused") resume();
+  if (mode === "menu" && !canResume) start(battle.level);
+  else if (mode === "menu" || mode === "paused") resume();
   else if (mode === "clear") start(battle.level + 1, battle.score);
   else if (mode === "lost" || mode === "won") start(battle.level);
 }
@@ -605,6 +659,7 @@ function hitTerrain(shot, col, row, tile) {
     if (!battle.baseHealth) finish("lost");
     updateStats();
   }
+  if (shot.friendly && tile !== "base") tone(tile === "s" ? "metal" : "hit");
   burst(shot.x, shot.y, tile === "s" ? "#e1d3a0" : "#e09255", 8);
 }
 
@@ -714,28 +769,92 @@ function enableAudio() {
   if (save.muted) return;
   const Audio = window.AudioContext || window.webkitAudioContext;
   if (!Audio) return;
-  audioContext ||= new Audio();
-  if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+  if (!audioContext) {
+    audioContext = new Audio();
+    audioOutput = audioContext.createGain();
+    audioOutput.connect(audioContext.destination);
+    const harmonics = Float32Array.from({ length: 24 }, (_, index) =>
+      index === 0 ? 0 : Math.sin(Math.PI * index / 4) / index,
+    );
+    narrowPulse = audioContext.createPeriodicWave(harmonics, new Float32Array(harmonics.length));
+  }
+  audioOutput.gain.value = 1;
+  if (audioContext.state !== "running") audioContext.resume().catch(() => {});
+}
+
+function playVoice(shape, from, to, time, duration, volume, destination) {
+  const oscillator = audioContext.createOscillator();
+  const envelope = audioContext.createGain();
+  if (shape === "pulse") oscillator.setPeriodicWave(narrowPulse);
+  else oscillator.type = shape;
+  oscillator.frequency.setValueAtTime(from, time);
+  oscillator.frequency.exponentialRampToValueAtTime(to, time + duration);
+  envelope.gain.setValueAtTime(volume, time);
+  envelope.gain.exponentialRampToValueAtTime(0.001, time + duration);
+  oscillator.connect(envelope).connect(destination);
+  oscillator.start(time);
+  oscillator.stop(time + duration);
+}
+
+function stopCue() {
+  if (!cueOutput) return;
+  cueOutput.disconnect();
+  cueOutput = null;
+}
+
+function playCue(name) {
+  if (save.muted || !audioContext) return;
+  stopCue();
+  const output = audioContext.createGain();
+  cueOutput = output;
+  output.connect(audioOutput);
+  const { step, lead, harmony, bass } = STAGE_CUES[name];
+  const now = audioContext.currentTime + 0.04;
+  for (const [notes, shape, volume] of [
+    [lead, "pulse", 0.09], [harmony, "square", 0.035], [bass, "triangle", 0.12],
+  ]) {
+    notes.forEach((note, index) => {
+      if (note === null) return;
+      const pitch = 440 * 2 ** ((note - 69) / 12);
+      const duration = step * (index === notes.length - 1 ? 1.9 : 0.85);
+      playVoice(shape, pitch, pitch, now + index * step, duration, volume, output);
+    });
+  }
+}
+
+function playNoise(now, duration, volume) {
+  if (!noiseBuffer) {
+    const length = 2200;
+    noiseBuffer = audioContext.createBuffer(1, length, 8000);
+    const channel = noiseBuffer.getChannelData(0);
+    let register = 1;
+    for (let index = 0; index < length; index++) {
+      const bit = (register ^ (register >> 1)) & 1;
+      register = (register >> 1) | (bit << 14);
+      channel[index] = register & 1 ? 1 : -1;
+    }
+  }
+  const source = audioContext.createBufferSource();
+  const envelope = audioContext.createGain();
+  source.buffer = noiseBuffer;
+  envelope.gain.setValueAtTime(volume, now);
+  envelope.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  source.connect(envelope).connect(audioOutput);
+  source.start(now);
+  source.stop(now + duration);
 }
 
 function tone(name) {
   if (save.muted || audioContext?.state !== "running") return;
   const notes = {
-    fire: [185, 64, 0.08], hit: [135, 70, 0.12], burst: [92, 35, 0.2],
-    supply: [360, 735, 0.22], win: [294, 784, 0.45], lose: [226, 55, 0.42],
+    fire: ["pulse", 310, 100, 0.065, 0.08], hit: ["triangle", 120, 57, 0.08, 0.11],
+    metal: ["square", 680, 395, 0.06, 0.043], burst: ["triangle", 116, 35, 0.20, 0.10],
+    supply: ["pulse", 404, 860, 0.16, 0.09],
   };
-  const [from, to, duration] = notes[name];
+  const [shape, from, to, duration, volume] = notes[name];
   const now = audioContext.currentTime;
-  const oscillator = audioContext.createOscillator();
-  const volume = audioContext.createGain();
-  oscillator.type = "triangle";
-  oscillator.frequency.setValueAtTime(from, now);
-  oscillator.frequency.exponentialRampToValueAtTime(to, now + duration);
-  volume.gain.setValueAtTime(0.15, now);
-  volume.gain.exponentialRampToValueAtTime(0.001, now + duration);
-  oscillator.connect(volume).connect(audioContext.destination);
-  oscillator.start(now);
-  oscillator.stop(now + duration);
+  playVoice(shape, from, to, now, duration, volume, audioOutput);
+  if (name === "burst" || name === "hit") playNoise(now, duration, name === "burst" ? 0.12 : 0.045);
 }
 
 function rect(ctx, color, x, y, width, height) {
@@ -743,18 +862,36 @@ function rect(ctx, color, x, y, width, height) {
   ctx.fillRect(x, y, width, height);
 }
 
+function paintWordmark() {
+  const ctx = get("wordmark").getContext("2d");
+  [..."STEEL FRONT"].forEach((letter, index) => {
+    WORDMARK_GLYPHS[letter]?.forEach((row, y) => {
+      [...row].forEach((pixel, x) => {
+        if (pixel === "1") rect(ctx, "#723c32", 2 + index * 6 + x, y + 2, 1, 1);
+      });
+    });
+  });
+  [..."STEEL FRONT"].forEach((letter, index) => {
+    WORDMARK_GLYPHS[letter]?.forEach((row, y) => {
+      [...row].forEach((pixel, x) => {
+        const palette = ["#ffe2a0", "#ffbf70", "#f79957", "#ed7450"];
+        if (pixel === "1") rect(ctx, palette[Math.floor(y / 2)], 1 + index * 6 + x, y, 1, 1);
+      });
+    });
+  });
+}
+
 function paintGround() {
   const ctx = terrainContext;
-  rect(ctx, "#1c1e15", 0, 0, canvas.width, canvas.height);
+  rect(ctx, "#0c1017", 0, 0, canvas.width, canvas.height);
   for (let row = 0; row < HEIGHT; row++) {
     for (let col = 0; col < WIDTH; col++) {
       const x = col * TILE;
       const y = row * TILE;
       const grain = (col * 37 + row * 53 + col * row * 13) % 17;
-      rect(ctx, ["#202217", "#23251a", "#22241a"][grain % 3], x, y, TILE - 1, TILE - 1);
-      rect(ctx, "#303225", x + grain + 2, y + 7, 5, 1);
-      rect(ctx, "#2c2e21", x + 27 - grain, y + 21, 2, 2);
-      if (grain % 3 === 0) rect(ctx, "#3a3b2b", x + 7, y + 24, 3, 1);
+      rect(ctx, ["#10151d", "#121721", "#111620"][grain % 3], x, y, TILE, TILE);
+      if (grain % 2) rect(ctx, "#222936", x + grain + 2, y + 8, 4, 2);
+      if (grain % 3 === 0) rect(ctx, "#2c2a35", x + 8, y + 24, 2, 2);
       const terrain = tileAt(col, row);
       if (terrain === "s") paintSteel(ctx, x, y);
       if (terrain.startsWith("b") && terrain !== "base") paintBricks(ctx, x, y, terrain === "b1");
@@ -766,74 +903,86 @@ function paintGround() {
 }
 
 function paintSteel(ctx, x, y) {
-  rect(ctx, "#37392f", x, y, 31, 31);
-  rect(ctx, "#929480", x + 1, y + 1, 29, 28);
-  rect(ctx, "#656a57", x + 3, y + 3, 25, 25);
-  rect(ctx, "#585b4d", x + 5, y + 6, 21, 19);
-  rect(ctx, "#626554", x + 8, y + 8, 15, 13);
-  for (const [dx, dy] of [[4, 4], [25, 4], [4, 25], [25, 25]]) {
-    rect(ctx, "#aaa88f", x + dx, y + dy, 2, 2);
-  }
+  rect(ctx, "#303343", x, y, 32, 32);
+  rect(ctx, "#a9afbe", x + 2, y + 2, 28, 26);
+  rect(ctx, "#757e94", x + 6, y + 6, 24, 24);
+  rect(ctx, "#545b75", x + 8, y + 8, 20, 20);
+  rect(ctx, "#8f97ab", x + 10, y + 13, 10, 2);
+  rect(ctx, "#7c869c", x + 10, y + 18, 6, 2);
+  for (const [dx, dy] of [[4, 4], [26, 4], [4, 26], [26, 26]]) rect(ctx, "#e4d9cb", x + dx, y + dy, 2, 2);
 }
 
 function paintBricks(ctx, x, y, damaged) {
-  rect(ctx, damaged ? "#3c2b1e" : "#493021", x, y, 31, 31);
-  for (let row = 0; row < 3; row++) {
+  if (!damaged) rect(ctx, "#3f252a", x, y, 32, 32);
+  for (let row = 0; row < 4; row++) {
     for (let col = -1; col < 2; col++) {
       const left = Math.max(0, col * 16 + (row % 2) * 8);
-      const right = Math.min(31, col * 16 + 15 + (row % 2) * 8);
-      if (right <= left || (damaged && (row + col) % 3 === 1)) continue;
-      rect(ctx, row === 1 ? "#865234" : "#9a5d3c", x + left, y + row * 10 + 1, right - left, 9);
-      rect(ctx, "#b47951", x + left, y + row * 10 + 1, right - left, 1);
-      rect(ctx, "#754630", x + left + 2, y + row * 10 + 6, Math.min(4, right - left - 2), 1);
+      const right = Math.min(32, col * 16 + 14 + (row % 2) * 8);
+      if (right <= left || (damaged && (row + col) % 3 !== 0)) continue;
+      rect(ctx, row % 2 ? "#ad513c" : "#bd6347", x + left, y + row * 8, right - left, 6);
+      rect(ctx, "#e99261", x + left, y + row * 8, right - left, 2);
     }
   }
 }
 
 function paintWater(ctx, x, y, grain) {
-  rect(ctx, "#294942", x, y, 32, 32);
-  rect(ctx, "#355d54", x, y + 3, 32, 1);
-  rect(ctx, "#2e5149", x, y + 15, 32, 1);
+  rect(ctx, "#19405c", x, y, 32, 32);
+  rect(ctx, "#2c6079", x, y, 32, 3);
   for (let index = 0; index < 3; index++) {
-    rect(ctx, index === 1 ? "#436b5f" : "#385b50", x + (grain + index * 5) % 19, y + 6 + index * 9, 11, 2);
+    const left = x + (grain + index * 7) % 18;
+    const top = y + 6 + index * 8;
+    rect(ctx, "#3f93a3", left, top, 12, 2);
+    rect(ctx, "#29708a", left + 4, top + 2, 10, 2);
   }
 }
 
 function paintBase(ctx, x, y) {
   const intact = battle.baseHealth > 0;
-  rect(ctx, "#424a28", x, y, 32, 32);
-  rect(ctx, intact ? "#a1aa59" : "#805c3d", x + 2, y + 2, 28, 28);
-  rect(ctx, "#252b17", x + 5, y + 5, 22, 22);
-  rect(ctx, intact ? "#cbd87a" : "#7e593d", x + 8, y + 9, 16, 5);
-  rect(ctx, intact ? "#adba61" : "#71442f", x + 12, y + 13, 8, 9);
-  rect(ctx, "#252b17", x + 15, y + 15, 2, 7);
-  rect(ctx, intact ? "#d7df86" : "#503b29", x + 13, y + 8, 6, 5);
-  for (let index = 0; index < battle.baseHealth; index++) rect(ctx, "#e7ee99", x + 9 + index * 5, y + 25, 4, 2);
+  rect(ctx, "#392c39", x + 1, y + 2, 30, 30);
+  rect(ctx, "#80576a", x + 3, y + 4, 26, 26);
+  rect(ctx, "#27202e", x + 5, y + 6, 22, 22);
+  const heraldry = intact ? "#f9c66c" : "#875248";
+  rect(ctx, heraldry, x + 8, y + 8, 16, 10);
+  rect(ctx, heraldry, x + 10, y + 18, 12, 2);
+  rect(ctx, heraldry, x + 12, y + 20, 8, 2);
+  rect(ctx, "#442d38", x + 14, y + 10, 4, 8);
+  rect(ctx, "#442d38", x + 12, y + 12, 8, 4);
+  for (let index = 0; index < battle.baseHealth; index++) rect(ctx, "#fff0ad", x + 9 + index * 5, y + 25, 4, 2);
 }
 
 function paintTank(tank, friendly) {
   const ctx = context;
-  const colors = friendly ? { light: "#d8e88a", dark: "#899c47" } : ENEMY_TYPES[tank.type];
+  const [shadow, mid, light, highlight] = friendly ? PLAYER_PALETTE : ENEMY_TYPES[tank.type].palette;
+  const lightTank = !friendly && tank.type === 1;
+  const heavyTank = !friendly && tank.type === 2;
+  const track = lightTank ? 10 : 14;
+  const treadOffset = Math.floor((tank.x + tank.y) / 6) % 2 * 2;
   ctx.save();
   ctx.translate(Math.round(tank.x), Math.round(tank.y));
   ctx.rotate(tank.dir * Math.PI / 2);
   if (friendly && tank.shield && Math.floor(elapsed * 13) % 2 === 0 && mode === "playing") {
-    ctx.strokeStyle = "#d9ee7599";
+    ctx.strokeStyle = "#ffe4a6bd";
     ctx.strokeRect(-15, -15, 30, 30);
   }
-  rect(ctx, "#11130d", -14, -11, 28, 25);
-  for (const x of [-13, 7]) {
-    rect(ctx, "#34372b", x, -12, 6, 24);
-    for (let y = -10; y < 12; y += 5) rect(ctx, "#64664d", x, y, 6, 2);
+  for (const x of [-track, track - 6]) {
+    rect(ctx, shadow, x, -12, 6, 24);
+    rect(ctx, mid, x + 2, -12, 2, 24);
+    for (let y = -10 + treadOffset; y < 11; y += 4) rect(ctx, light, x, y, 6, 2);
   }
-  rect(ctx, colors.dark, -7, -10, 14, 21);
-  rect(ctx, colors.light, -6, -9, 12, 14);
-  rect(ctx, colors.dark, -4, -4, 8, 8);
-  rect(ctx, colors.light, -2, -16, 4, 15);
-  rect(ctx, "#292c1b", -1, -16, 2, 3);
-  rect(ctx, "#403d29", -5, 7, 3, 2);
-  rect(ctx, "#403d29", 2, 7, 3, 2);
-  if (!friendly && tank.armor > 1) rect(ctx, "#f1dbbf", -3, 4, 6, 2);
+  rect(ctx, mid, -8, -8, 16, 18);
+  rect(ctx, shadow, -6, 6, 12, 4);
+  rect(ctx, light, -6, -6, 12, 12);
+  rect(ctx, light, -8, -2, 16, 4);
+  rect(ctx, highlight, -4, -4, 8, 2);
+  rect(ctx, mid, -4, 2, 8, 2);
+  rect(ctx, light, -2, -16, 4, 16);
+  rect(ctx, highlight, -2, -16, 4, 2);
+  rect(ctx, highlight, -1, -12, 2, 8);
+  if (heavyTank && tank.armor > 1) {
+    rect(ctx, highlight, -8, -8, 4, 4);
+    rect(ctx, highlight, 4, -8, 4, 4);
+    rect(ctx, light, -4, 6, 8, 4);
+  }
   ctx.restore();
 }
 
@@ -860,7 +1009,9 @@ function render() {
   for (const enemy of battle.enemies) paintTank(enemy, false);
   if (battle.armor) paintTank(battle.player, true);
   for (const shot of battle.bullets) {
-    rect(context, shot.friendly ? "#e9f7a2" : "#fac28a", shot.x - 2, shot.y - 2, 4, 4);
+    const horizontal = shot.dir % 2;
+    rect(context, shot.friendly ? "#fff49d" : "#fca47e", Math.round(shot.x) - (horizontal ? 3 : 2),
+      Math.round(shot.y) - (horizontal ? 2 : 3), horizontal ? 6 : 4, horizontal ? 4 : 6);
   }
   for (const particle of particles) {
     context.globalAlpha = Math.min(1, particle.life * 6);
@@ -878,6 +1029,10 @@ get("restart").addEventListener("click", () => {
 get("pause").addEventListener("click", togglePause);
 get("sound").addEventListener("click", () => {
   save.muted = !save.muted;
+  if (save.muted && audioOutput) {
+    audioOutput.gain.value = 0;
+    stopCue();
+  }
   enableAudio();
   storeBattle();
   updateInterface();
@@ -941,6 +1096,7 @@ function frame(now) {
 }
 
 updateDistances();
+paintWordmark();
 updateInterface();
 requestAnimationFrame(frame);
 </script>
